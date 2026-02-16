@@ -2,7 +2,8 @@ mod error;
 mod graveyard;
 mod manifest;
 
-use clap::{Parser, Subcommand};
+use clap::{CommandFactory, Parser, Subcommand};
+use clap_complete::Shell;
 use std::path::PathBuf;
 
 use error::SafeRmError;
@@ -63,6 +64,14 @@ enum Commands {
         /// Confirm without prompt
         #[arg(short, long)]
         force: bool,
+    },
+
+    /// Generate shell completions
+    #[command(hide = true)]
+    Completions {
+        /// Shell type (bash, zsh, fish, elvish)
+        #[arg(value_enum)]
+        shell: Shell,
     },
 }
 
@@ -140,10 +149,10 @@ fn run(cli: Cli) -> Result<(), SafeRmError> {
                 print!("This will permanently delete all items in the graveyard. Continue? [y/N] ");
                 use std::io::{self, Write};
                 io::stdout().flush().unwrap();
-                
+
                 let mut input = String::new();
                 io::stdin().read_line(&mut input).unwrap();
-                
+
                 if !input.trim().eq_ignore_ascii_case("y") {
                     println!("Aborted");
                     return Ok(());
@@ -152,6 +161,12 @@ fn run(cli: Cli) -> Result<(), SafeRmError> {
 
             let count = graveyard::purge()?;
             println!("Purged {} item(s) from graveyard", count);
+        }
+
+        Commands::Completions { shell } => {
+            let mut cmd = Cli::command();
+            let name = cmd.get_name().to_string();
+            clap_complete::generate(shell, &mut cmd, name, &mut std::io::stdout());
         }
     }
 

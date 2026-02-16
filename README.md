@@ -24,6 +24,21 @@ Optionally, add it to your PATH:
 cp ./target/release/safe-rm /usr/local/bin/
 ```
 
+### Shell Completions
+
+Generate completions for your shell:
+
+```bash
+# Bash
+safe-rm completions bash > /etc/bash_completion.d/safe-rm
+
+# Zsh
+safe-rm completions zsh > /usr/local/share/zsh/site-functions/_safe-rm
+
+# Fish
+safe-rm completions fish > ~/.config/fish/completions/safe-rm.fish
+```
+
 ## Usage
 
 ### Delete files/directories
